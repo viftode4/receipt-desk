@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "receipt_desk",
+      "front_man": "receipt_desk_assistant",
+      "aliases": [
+        "receipt_desk",
+        "receipt_desk_assistant"
+      ],
+      "url": "receipt_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "brand": "Receipt Desk Assistant",
+  "networks": [
+    {
+      "name": "receipt_desk",
+      "front_man": "receipt_desk_assistant",
+      "hocon": "./receipt_desk.network.json",
+      "description": "Send a claim with its witness and the desk checks it exactly. Without a witness, it will not vouch for a claim.",
+      "tags": [
+        "agentified-website",
+        "verification",
+        "mathematics"
+      ],
+      "sample_queries": [
+        "Is the 7-block Fano plane 0 1 2; 0 3 4; 0 5 6; 1 3 5; 1 4 6; 2 3 6; 2 4 5 a valid C(7,3,2) covering?",
+        "What is the minimum distance of the binary code with generator rows 1000110, 0100101, 0010011, 0001111?",
+        "Re-check the ledger record that lowered T11 multiplication over GF(2) to 35 and tell me whether it really beats 36.",
+        "I found a covering C(36,6,2) with 40 blocks. Can you confirm it?",
+        "Can you prove that no covering C(36,6,2) with 43 blocks exists?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other sites may call this one."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "receipt_desk",
+    "front_man": "receipt_desk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f5c4a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "receipt_desk",
+        "front_man": "receipt_desk_assistant",
+        "aliases": [
+          "receipt_desk",
+          "receipt_desk_assistant"
+        ],
+        "url": "receipt_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_site_state",
+      "verify_covering",
+      "verify_linear_code",
+      "verify_bilinear_rank",
+      "recheck_record"
+    ]
+  }
+}

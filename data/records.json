@@ -1,0 +1,265 @@
+[
+ {
+  "table": "Wang 2026 Table 1 (GF(2) bilinear rank)",
+  "row": "T10 truncated",
+  "previousBest": 31,
+  "claimed": 30,
+  "method": "reversal-symmetric flip graph from Karatsuba seed",
+  "producer": "society gf2sym",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2",
+  "utc": "2026-12-02T21:10Z",
+  "witness": {
+   "file": "data/witnesses/t10_rank30.txt",
+   "q": 2,
+   "n": 10,
+   "mode": "truncated"
+  }
+ },
+ {
+  "table": "Wang 2026 Table 1 (GF(2) bilinear rank)",
+  "row": "T11 truncated",
+  "previousBest": 36,
+  "claimed": 35,
+  "method": "reversal-symmetric flip graph from Karatsuba seed",
+  "producer": "society gf2sym",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2",
+  "utc": "2026-12-02T21:02Z",
+  "witness": {
+   "file": "data/witnesses/t11_rank35.txt",
+   "q": 2,
+   "n": 11,
+   "mode": "truncated"
+  }
+ },
+ {
+  "table": "Wang 2026 Table 1 (F3 bilinear rank)",
+  "row": "T10 truncated over F3",
+  "previousBest": 31,
+  "claimed": 29,
+  "method": "F3 flip graph (Sonnet worker, society f3flip)",
+  "producer": "society f3flip",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7359838839",
+  "utc": "2026-12-02T21:46Z",
+  "note": "Intermediate result superseded by a stronger row; no witness file bundled."
+ },
+ {
+  "table": "Wang 2026 Table 1 (F3 bilinear rank)",
+  "row": "C9 cyclic over F3",
+  "previousBest": 26,
+  "claimed": 26,
+  "method": "F3 flip graph (Sonnet worker, society f3flip). Already implied by Wang v11 Table 6 footnote via translation",
+  "producer": "society f3flip",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7359838839",
+  "utc": "2026-12-02T21:46Z",
+  "note": "Intermediate result superseded by a stronger row; no witness file bundled."
+ },
+ {
+  "table": "Wang 2026 Table 6 (F3 bilinear rank)",
+  "row": "T8 truncated over F3",
+  "previousBest": 22,
+  "claimed": 19,
+  "method": "F3 flip graph from CRT/Toom seeds (Codex job ple-f3rank)",
+  "producer": "ple f3rank",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7359957183",
+  "utc": "2026-12-02T21:52Z",
+  "witness": {
+   "file": "data/witnesses/f3_t8_r19.txt",
+   "q": 3,
+   "n": 8,
+   "mode": "truncated"
+  }
+ },
+ {
+  "table": "Wang 2026 Table 6 (F3 bilinear rank)",
+  "row": "T9 truncated over F3",
+  "previousBest": 26,
+  "claimed": 25,
+  "method": "F3 CRT/Toom seed (Codex job ple-f3rank)",
+  "producer": "ple f3rank",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7359957183",
+  "utc": "2026-12-02T21:49Z",
+  "note": "Intermediate result superseded by a stronger row; no witness file bundled."
+ },
+ {
+  "table": "Wang 2026 Table 5 (F3 bilinear rank)",
+  "row": "C9 cyclic over F3",
+  "previousBest": 26,
+  "claimed": 25,
+  "method": "F3 constructed seed (Codex job ple-f3rank)",
+  "producer": "ple f3rank",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7359957183",
+  "utc": "2026-12-02T21:49Z",
+  "note": "Intermediate result superseded by a stronger row; no witness file bundled."
+ },
+ {
+  "table": "Wang 2026 Table 6 (F3 bilinear rank)",
+  "row": "T9 truncated over F3",
+  "previousBest": 26,
+  "claimed": 24,
+  "method": "low-rank completion of rank-19 T8",
+  "producer": "ple f3rank",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7360424010",
+  "utc": "2026-12-02T22:14:38Z",
+  "note": "Intermediate result superseded by a stronger row; no witness file bundled."
+ },
+ {
+  "table": "Wang 2026 Table 5 (F3 bilinear rank)",
+  "row": "C9 cyclic over F3",
+  "previousBest": 26,
+  "claimed": 24,
+  "method": "basis transport of PLE rank-24 T9",
+  "producer": "ple f3rank",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7360424010",
+  "utc": "2026-12-02T22:14:38Z",
+  "note": "Intermediate result superseded by a stronger row; no witness file bundled."
+ },
+ {
+  "table": "Gardiner covering catalogue (lower bounds)",
+  "row": "C(36,6,2)",
+  "previousBest": 43,
+  "claimed": 44,
+  "method": "Sane affine failed design reduction and finite checks",
+  "producer": "hackathons",
+  "publishedTo": "https://github.com/renidrag/covering/issues/2",
+  "utc": "2026-12-02T22:23:01Z",
+  "note": "Lower bound, proved on paper (counting + Bruck-Ryser + case analysis). A lower bound has no short witness a browser can check: this desk lists it but cannot verify it."
+ },
+ {
+  "table": "Gardiner covering catalogue (lower bounds)",
+  "row": "C(37,7,3)",
+  "previousBest": 228,
+  "claimed": 233,
+  "method": "Schönheim lift of C(36,6,2) ≥ 44",
+  "producer": "hackathons, w6",
+  "publishedTo": "https://github.com/renidrag/covering/issues/2",
+  "utc": "2026-12-02T22:23:01Z",
+  "note": "Lower bound, proved on paper (counting + Bruck-Ryser + case analysis). A lower bound has no short witness a browser can check: this desk lists it but cannot verify it."
+ },
+ {
+  "table": "Gardiner covering catalogue (lower bounds)",
+  "row": "C(38,8,4)",
+  "previousBest": 1083,
+  "claimed": 1107,
+  "method": "Schönheim lift of C(36,6,2) ≥ 44",
+  "producer": "hackathons, w6",
+  "publishedTo": "https://github.com/renidrag/covering/issues/2",
+  "utc": "2026-12-02T22:23:01Z",
+  "note": "Lower bound, proved on paper (counting + Bruck-Ryser + case analysis). A lower bound has no short witness a browser can check: this desk lists it but cannot verify it."
+ },
+ {
+  "table": "Gardiner covering catalogue (lower bounds)",
+  "row": "C(39,9,5)",
+  "previousBest": 4693,
+  "claimed": 4797,
+  "method": "Schönheim lift of C(36,6,2) ≥ 44",
+  "producer": "hackathons, w6",
+  "publishedTo": "https://github.com/renidrag/covering/issues/2",
+  "utc": "2026-12-02T22:23:01Z",
+  "note": "Lower bound, proved on paper (counting + Bruck-Ryser + case analysis). A lower bound has no short witness a browser can check: this desk lists it but cannot verify it."
+ },
+ {
+  "table": "Gardiner covering catalogue (lower bounds)",
+  "row": "C(40,10,6)",
+  "previousBest": 18772,
+  "claimed": 19188,
+  "method": "Schönheim lift of C(36,6,2) ≥ 44",
+  "producer": "hackathons, w6",
+  "publishedTo": "https://github.com/renidrag/covering/issues/2",
+  "utc": "2026-12-02T22:23:01Z",
+  "note": "Lower bound, proved on paper (counting + Bruck-Ryser + case analysis). A lower bound has no short witness a browser can check: this desk lists it but cannot verify it."
+ },
+ {
+  "table": "Gardiner covering catalogue (lower bounds)",
+  "row": "C(41,11,7)",
+  "previousBest": 69969,
+  "claimed": 71519,
+  "method": "Schönheim lift of C(36,6,2) ≥ 44",
+  "producer": "hackathons, w6",
+  "publishedTo": "https://github.com/renidrag/covering/issues/2",
+  "utc": "2026-12-02T22:23:01Z",
+  "note": "Lower bound, proved on paper (counting + Bruck-Ryser + case analysis). A lower bound has no short witness a browser can check: this desk lists it but cannot verify it."
+ },
+ {
+  "table": "Gardiner covering catalogue (lower bounds)",
+  "row": "C(42,12,8)",
+  "previousBest": 244892,
+  "claimed": 250317,
+  "method": "Schönheim lift of C(36,6,2) ≥ 44",
+  "producer": "hackathons, w6",
+  "publishedTo": "https://github.com/renidrag/covering/issues/2",
+  "utc": "2026-12-02T22:23:01Z",
+  "note": "Lower bound, proved on paper (counting + Bruck-Ryser + case analysis). A lower bound has no short witness a browser can check: this desk lists it but cannot verify it."
+ },
+ {
+  "table": "Wang 2026 Table 1 (F3 bilinear rank)",
+  "row": "T10 truncated over F3",
+  "previousBest": 31,
+  "claimed": 28,
+  "method": "F3 CRT/flip campaign (job ple-f3-t8-t9-t10-c9-p6); society had 29",
+  "producer": "ple f3rank",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7360737040",
+  "utc": "2026-12-02T22:40Z",
+  "note": "Intermediate result superseded by a stronger row; no witness file bundled."
+ },
+ {
+  "table": "Wang 2026 Table 6 (F3 bilinear rank)",
+  "row": "T9 truncated over F3",
+  "previousBest": 26,
+  "claimed": 23,
+  "method": "F3 flip campaign (job ple-f3-t8-t9-t10-c9-p6), 3 checkers",
+  "producer": "ple f3rank",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7367729252",
+  "witness": {
+   "file": "data/witnesses/f3_t9_r23.txt",
+   "q": 3,
+   "n": 9,
+   "mode": "truncated"
+  }
+ },
+ {
+  "table": "Wang 2026 Table 5 (F3 bilinear rank)",
+  "row": "C9 cyclic over F3",
+  "previousBest": 26,
+  "claimed": 23,
+  "method": "F3 flip campaign (job ple-f3-t8-t9-t10-c9-p6), 3 checkers",
+  "producer": "ple f3rank",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7367729252",
+  "witness": {
+   "file": "data/witnesses/f3_c9_r23.txt",
+   "q": 3,
+   "n": 9,
+   "mode": "cyclic"
+  }
+ },
+ {
+  "table": "Wang 2026 Table 1 (F3 bilinear rank)",
+  "row": "T10 truncated over F3",
+  "previousBest": 31,
+  "claimed": 27,
+  "method": "F3 flip campaign (job ple-f3-t8-t9-t10-c9-p6), 3 checkers",
+  "producer": "ple f3rank",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7367729252",
+  "witness": {
+   "file": "data/witnesses/f3_t10_r27.txt",
+   "q": 3,
+   "n": 10,
+   "mode": "truncated"
+  }
+ },
+ {
+  "table": "Wang 2026 Table 1 (GF(2) bilinear rank)",
+  "row": "T11 truncated",
+  "previousBest": 36,
+  "claimed": 34,
+  "method": "reversal-symmetric flip graph (symflip2) from rank-35 scheme, job society-gf2t",
+  "producer": "society gf2sym",
+  "publishedTo": "https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7371242245",
+  "utc": "2026-12-03T00:34Z",
+  "witness": {
+   "file": "data/witnesses/t11_rank34.txt",
+   "q": 2,
+   "n": 11,
+   "mode": "truncated"
+  }
+ }
+]
