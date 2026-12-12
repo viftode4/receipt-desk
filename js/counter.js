@@ -14,7 +14,7 @@ function replay() {
     const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(blocks));
     const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
     require(hash===witnessSha256,"Block text differs from the saved digest");
-    const B=blocks.trim().split(/\n/).map(line=>{
+    const B=blocks.trim().split(/[;\n]/).map(line=>{
       const a=line.trim().split(/\s+/);
       require(a.every(x=>/^\d+$/.test(x))&&points(a.map(Number),k),"Invalid block");
       return a.map(Number);

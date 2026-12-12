@@ -35,6 +35,17 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      // A native single-line input silently drops line breaks during paste.
+      // Keep row boundaries visible and let visitors inspect the text before sending.
+      const chatInput = document.querySelector("#ns-input");
+      chatInput?.addEventListener("paste", event => {
+        const text = event.clipboardData?.getData("text/plain");
+        if (!text || !/[\r\n]/.test(text)) return;
+        event.preventDefault();
+        const value = AssistantMount.pastedRows(text);
+        chatInput.setRangeText(value, chatInput.selectionStart, chatInput.selectionEnd, "end");
+        chatInput.dispatchEvent(new Event("input", { bubbles: true }));
+      });
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
@@ -68,6 +79,17 @@ export class AssistantMount {
     if (first) {
       first.textContent = AssistantMount.GREETING;
     }
+  }
+
+  static pastedRows(text) {
+    const lines = text.replace(/\r\n?/g, "\n").split("\n");
+    const numeric = line => /^\s*[0-9][\da-fA-F\s,|]*;?\s*$/.test(line);
+    return lines.map((line,i) => {
+      if (!i) return line;
+      const previous = lines[i-1];
+      if (numeric(previous) && numeric(line) && !previous.trimEnd().endsWith(";")) return "; " + line;
+      return " " + line;
+    }).join("");
   }
 
   static showLedgerReceipt({ detail: receipt }) {

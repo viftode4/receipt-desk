@@ -223,7 +223,7 @@ export class App {
     }
     if(general) document.querySelector("#drop").onclick=()=>{
       App.clear();
-      const rows=general.blocks.value.trim().split("\n");
+      const rows=general.blocks.value.trim().split(/[;\n]/);
       if(rows.length>1){
         rows.pop();
         general.blocks.value=rows.join("\n");
