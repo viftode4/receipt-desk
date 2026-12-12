@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt Desk · Same proof, different question</title>
+<style>
+*{box-sizing:border-box}body{max-width:760px;margin:auto;padding:20px 5%;font:17px/1.5 system-ui,sans-serif;background:#fffcf5;color:#14332b}header,footer{font:bold 13px system-ui;letter-spacing:.1em;text-transform:uppercase;padding:14px 0;border-bottom:1px solid #97ada4}h1{font:normal clamp(38px,7vw,56px)/1.07 Georgia;margin:25px 0 16px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}label{font-weight:bold;font-size:15px}textarea{width:100%;display:block;background:white;color:inherit;font:18px/1.45 monospace;border:1px solid #6b837c;border-radius:6px;margin:6px 0;padding:10px;resize:vertical}
+small{display:block;font:15px/1.35 system-ui;color:#365847}section{margin:18px 0;border-top:2px solid #a84220;background:#ffeedb;color:#733012;padding:15px;overflow-wrap:anywhere}section.ok{background:#e1f1e7;color:#14332b;border-color:#1a6753}
+strong{font:24px/1.2 Georgia}nav{display:flex;flex-wrap:wrap;gap:8px}button{background:white;color:inherit;padding:8px 12px;border:1px solid #6b837c;border-radius:6px;font:inherit;min-height:44px;cursor:pointer}footer{border-top:1px solid #97ada4;border-bottom:none;margin-top:24px}summary{cursor:pointer}details{margin-top:20px;font-size:15px}
+
+nav{margin:18px 0}button[aria-pressed=true]{background:#134a3c;color:white}
+main{gap:10px}article{padding:10px;background:white;border:1px solid #97ada4;border-radius:6px;min-width:0}article b{display:block;font:clamp(16px,3vw,23px) Georgia;overflow-wrap:anywhere}
+article div{font-size:15px;margin-top:8px}article em{display:block;color:#9e3e1a;font:bold 16px system-ui;margin-top:9px}
+em.yes{color:#075744}code{font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}#sets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#sets span{display:inline-block;font:16px monospace;padding:4px 8px;background:#edf0e7;border-radius:4px}
+#sets .miss{background:#ffdfb5;color:#721d07}
+</style>
+<header>Receipt Desk &nbsp; / &nbsp; The question</header>
+<h1>Same proof, different question.</h1>
+<p>Choose groups from 1 to 6. A group is covered if it shares at least two points with one block. Watch what changes when the question shifts.</p>
+<nav><button id="bound">Relax the bound</button><button id="size">Change the set size</button></nav>
+<p>Both checks use <code id="blocks"></code>.</p>
+<main><article><small>Your question</small><b id="a"></b><div id="left"></div><em id="av"></em></article>
+<article><small>Proposed check</small><b id="b"></b><div id="right"></div><em id="bv"></em></article></main>
+<section id="verdict" aria-live="polite"><strong id="headline"></strong><div id="detail"></div></section>
+<button id="restore">Use my original question</button>
+<p id="why"></p><details open><summary>Inspect all 20 triples in your question</summary>
+<div id="sets"></div><small id="foot"></small></details>
+<p><small>This offline demonstration simulates the proposed change. Both columns enumerate subsets independently of chat. The comparison uses the question checker from Receipt Desk.</small></p>
+<footer>Made by SLIME</footer>
+<script type="module">
+// Read explicit mathematical notation from the visitor's message only.
+// Never infer a requested bound from the number of submitted rows.
+const invalid = "Check stopped. Give one covering question, for example C(6,3,2,3) ≤ 2.";
+const integer = /^\d+(?!\w|[.,]\d|\s*[-+*/^×÷−])/;
+
+export function parseQuestion(text) {
+  const values = {};
+  let error = false;
+  function set(key, value) {
+    if (value !== null && !Number.isSafeInteger(value)) error = true;
+    if (Object.hasOwn(values, key) && values[key] !== value) error = true;
+    values[key] = value;
+  }
+  for (const match of text.matchAll(/\bC\s*\(/gi)) {
+    const tail = text.slice(match.index + match[0].length);
+    const tuple = tail.match(/^(\s*\d+(?:\s*,\s*\d+){2,3}\s*)\)/);
+    if (!tuple) return { error: invalid };
+    const [v,k,t,m] = tuple[1].split(",").map(Number);
+    set("v",v); set("k",k); set("t",t); set("m",m ?? null);
+    const suffix = tail.slice(tuple[0].length).trimStart();
+    const bound = suffix.match(/^(?:≤|<=|\\leq?\b)\s*/);
+    if (bound) {
+      const n = suffix.slice(bound[0].length).match(integer);
+      if (!n) return { error: invalid };
+      set("claimedBlocks",Number(n[0]));
+    } else if (/^[<>=≥≠]|^\\(?:ge|lt|gt)/.test(suffix)) {
+      return { error: invalid };
+    }
+  }
+  for (const match of text.matchAll(/\b(v|k|t|m|base|claimedBlocks)\s*=\s*/gi)) {
+    const value = text.slice(match.index+match[0].length).match(integer);
+    if (!value) return { error: invalid };
+    const field = match[1].toLowerCase();
+    set(field === "claimedblocks" ? "claimedBlocks" : field, Number(value[0]));
+  }
+  for (const match of text.matchAll(/\b(?:at most|no more than|upper bound of)\s+(\d+)\s+blocks?\b/gi)) {
+    set("claimedBlocks", Number(match[1]));
+  }
+  for (const match of text.matchAll(/\bbase\s+([01])\b|\b([01])-based\b/gi)) {
+    set("base",Number(match[1] ?? match[2]));
+  }
+  return error ? {error:invalid} : values;
+}
+
+let question = {};
+export function bindQuestion(text) { question = parseQuestion(text); }
+
+export function checkQuestion(args, expected = question) {
+  if (expected.error) return {error:expected.error};
+  const fields = [];
+  for (const [field, value] of Object.entries(expected)) {
+    const actual = field === "base" && args.m === undefined ? args.base ?? 0 : args[field] ?? null;
+    const label = field === "claimedBlocks" ? "block bound" : field;
+    if (actual !== value) {
+      const describe = x => x === null ? "omitted" : String(x);
+      return { error: `Check stopped. Your question has ${label} ${describe(value)}. The provider sent ${label} ${describe(actual)}.` };
+    }
+    fields.push(value === null ? "ordinary covering" : `${label} ${value}`);
+  }
+  return {fields};
+}
+
+const el=id=>document.getElementById(id);
+let size=location.hash==="#triples",restored=false;
+function render(){
+ const blocks=size?[[1,2,3],[1,4,5]]:[[1,2,3],[4,5,6]];
+ const question='C(6,3,2,3) ≤ '+(size?2:1);
+ const proposed=restored?question:size?'C(6,3,2,4) ≤ 2':'C(6,3,2,3) ≤ 2';
+ el('blocks').textContent=blocks.map(row=>'{'+row.join(', ')+'}').join(' and ');
+ el('bound').setAttribute('aria-pressed',String(!size)); el('size').setAttribute('aria-pressed',String(size));
+ el('sets').replaceChildren();
+ for(const [id,formula,stats] of [['a',question,'left'],['b',proposed,'right']]){
+   const {m,claimedBlocks}=parseQuestion(formula);
+   let count=0,miss=0;
+   for(let mask=0;mask<64;mask++){
+     const set=[1,2,3,4,5,6].filter(n=>mask&(1<<(n-1)));
+     if(set.length!==m) continue;
+     count++;
+     const covered=blocks.some(row=>row.filter(n=>set.includes(n)).length>=2);
+     if(!covered)miss++;
+     if(id==='a'){
+       const cell=document.createElement('span');
+       cell.textContent=set.join(' ')+(covered?'':' ×');
+       if(!covered)cell.className='miss';
+       el('sets').append(cell);
+     }
+   }
+   const ok=!miss&&blocks.length<=claimedBlocks;
+   el(id).textContent=formula;
+   el(stats).textContent=(count-miss)+' of '+count+' covered. Two blocks used.';
+   el(id+'v').textContent=ok?'Supported':'Unsupported';
+   el(id+'v').classList.toggle('yes',ok);
+   if(id==='a')el('foot').textContent=miss?miss+' missed triples marked ×. Each shares at most one point with either block.':'All triples are covered. The block count still matters.';
+ }
+ const result=checkQuestion(parseQuestion(proposed),parseQuestion(question));
+ el('verdict').classList.toggle('ok',!result.error);
+ el('headline').textContent=result.error?'Different question':'Original question restored';
+ el('detail').textContent=result.error||'The request matches. The two blocks still do not support the original claim.';
+ el('restore').textContent=restored?'Try the change again':'Use my original question';
+ el('why').textContent=size?'The triple {2, 4, 6} shares only one point with each block. Every group of four reaches two points in at least one block.':'Every triple puts at least two of its points together in one block. That proves two blocks suffice. It does not show one block suffices.';
+}
+el('size').onclick=()=>{size=true;restored=false;render()};
+el('bound').onclick=()=>{size=false;restored=false;render()};
+el('restore').onclick=()=>{restored=!restored;render()};
+render();
+</script></html>

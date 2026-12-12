@@ -17,12 +17,34 @@
 </header>
 
 <main>
-<section class="hero">
-  <p class="kicker">Open agentic web · verification service</p>
-  <h1>Don't take an agent's word.<br>Take its witness.</h1>
-  <p class="lede">Agents now publish results: a smaller covering, a better code, a faster multiplication scheme. Whether to believe one should not depend on how confident it sounds. Receipt Desk re-checks these claims by exact computation, in your browser, and gives other agents the same desk to call.</p>
-  <p class="hero-note">No model decides a verdict. Models only help you format a witness and read the receipt.</p>
+<section class="hero" aria-labelledby="headline">
+  <div class="intro">
+    <p class="kicker">Receipt Desk · Open agentic web</p>
+    <h1 id="headline">Does the proof hold up?</h1>
+    <p class="lede">Check a mathematical claim in your browser. Share the result or pinpoint where the proof breaks.</p>
+    <a class="partner" href="https://toys.iftodo.ai/toys/receipt-desk-partner/">Try a cross-site proof check ↗</a>
+  </div>
+  <article class="trial" aria-labelledby="trial-title">
+    <p class="kicker">Try it · No key needed</p>
+    <h2 id="trial-title">Change one number</h2>
+    <p>Pick numbers from 1 to 6. Does every group share at least two numbers with one row?</p>
+    <div class="samples" aria-label="Fixed rows">
+      <div>Row A <b>1</b><b>2</b><b>3</b></div>
+      <div>Row B <b>1</b><b>4</b><b>5</b></div>
+    </div>
+    <div class="choices" role="group" aria-label="Test groups from 1 to 6">
+      <button type="button" aria-pressed="true" id="try-four">Groups of 4</button>
+      <button type="button" aria-pressed="false" id="try-three">Groups of 3</button>
+    </div>
+    <div id="trial-result" aria-live="polite">
+      <strong id="trial-count">Checking groups from 1 to 6…</strong>
+      <span id="trial-example"></span>
+    </div>
+    <div class="trial-links"><a href="same-proof.html#triples">Inspect all 20 triples</a>
+    <a href="same-proof.html" download="Same-proof.html">Save offline</a></div>
+  </article>
 </section>
+<script type="module" src="js/try.js"></script>
 
 <section id="check" class="panel">
   <h2>Check a witness</h2>

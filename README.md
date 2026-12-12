@@ -1,6 +1,6 @@
 # Receipt Desk
 
-Don't take an agent's word. Take its witness.
+[Try the public check](https://viftode4.github.io/receipt-desk/) without a key. Choose **Groups of 3**. The same two rows cover every group of four but miss four triples. The page checks its count against the covering solver. [Inspect all 20 triples](https://viftode4.github.io/receipt-desk/same-proof.html#triples) or use **Save offline** to keep a self-contained copy.
 
 Receipt Desk is an open agentic website (Cognizant Open Agentic Web Challenge, MVP profile 0.3) that re-checks mathematical claims by exact computation in the visitor's browser, and exposes the same checks to other agents and agent sites.
 
