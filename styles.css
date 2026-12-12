@@ -180,3 +180,6 @@ body > dialog button { margin-right: 8px; }
 }
 .covering-result summary { cursor: pointer; text-decoration: underline; }
 .covering-result pre { white-space: pre-wrap; font-size: 13px; }
+#agent-app .covering-result[data-warning="true"] {
+  background: #fff0dd; color: #773410; border-color: #b34a16;
+}

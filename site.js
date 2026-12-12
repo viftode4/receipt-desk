@@ -1,3 +1,4 @@
+import { rememberPaste, bindTurn, resetPaste } from "./js/pasted-blocks.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -40,10 +41,12 @@ export class AssistantMount {
       const chatInput = document.querySelector("#ns-input");
       chatInput?.addEventListener("paste", event => {
         const text = event.clipboardData?.getData("text/plain");
-        if (!text || !/[\r\n]/.test(text)) return;
+        if (!text) return;
+        const replacing = chatInput.selectionStart === 0 && chatInput.selectionEnd === chatInput.value.length;
         event.preventDefault();
         const value = AssistantMount.pastedRows(text);
         chatInput.setRangeText(value, chatInput.selectionStart, chatInput.selectionEnd, "end");
+        rememberPaste(text, chatInput.value, replacing);
         chatInput.dispatchEvent(new Event("input", { bubbles: true }));
       });
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
@@ -83,7 +86,7 @@ export class AssistantMount {
   }
 
   static pastedRows(text) {
-    const lines = text.replace(/\r\n?/g, "\n").split("\n");
+    const lines = text.replace(/\r\n?/g, "\n").split("\n").filter(line => line.trim());
     const numeric = line => /^\s*[0-9][\da-fA-F\s,|]*;?\s*$/.test(line);
     return lines.map((line,i) => {
       if (!i) return line;
@@ -105,12 +108,31 @@ export class AssistantMount {
       panel.replaceChildren();
     };
     new MutationObserver(changes => {
-      if (changes.some(change => [...change.addedNodes, ...change.removedNodes]
-        .some(node => node.matches?.(".ns-msg.user")))) clear();
+      for (const change of changes) {
+        for (const node of change.addedNodes) {
+          if (!node.matches?.(".ns-msg.user")) continue;
+          clear();
+          bindTurn(node.textContent);
+        }
+      }
     }).observe(messages, { childList: true });
-    document.querySelector("#ns-newchat").addEventListener("click", clear);
-    window.addEventListener("desk:covering", ({ detail: { receipt: r, blocks } }) => {
+    document.querySelector("#ns-newchat").addEventListener("click", () => { clear(); resetPaste(); });
+    window.addEventListener("desk:covering", ({ detail: { receipt: r, blocks, comparison } }) => {
       clear();
+      if (comparison?.status === "changed" || comparison?.status === "ambiguous") {
+        const warning = document.createElement("strong");
+        warning.textContent = r.reason;
+        panel.append(warning);
+        if (comparison.status === "changed") {
+          const diff = document.createElement("div");
+          diff.textContent = `You pasted “${comparison.pasted}”. The provider sent “${comparison.received}”.`;
+          panel.append(diff);
+        }
+        panel.dataset.warning = "true";
+        panel.hidden = false;
+        return;
+      }
+      delete panel.dataset.warning;
       if (!r.ok || r.kind !== "generalized") return;
       const title = document.createElement("strong");
       title.textContent = `Browser check · C(${r.v},${r.k},${r.t},${r.m}) · ${r.blocks} ${r.blocks === 1 ? "block" : "blocks"}`;
@@ -127,7 +149,11 @@ export class AssistantMount {
       const example = r.components.flatMap(c => c.example);
       proof.textContent = `Largest missed set {${example.join(", ")}}\nEach block shares fewer than ${r.t} points with it.\n\nChecked input\n${blocks}\nSHA-256 ${r.witnessSha256}`;
       details.append(summary, proof);
-      panel.append(title, verdict, details);
+      const match = document.createElement("div");
+      match.textContent = comparison?.status === "matched"
+        ? "All point labels and row boundaries match your paste."
+        : "No separate paste to compare. Inspect the checked input.";
+      panel.append(title, match, verdict, details);
       panel.hidden = false;
     });
   }

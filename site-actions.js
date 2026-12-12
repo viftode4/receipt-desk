@@ -1,3 +1,4 @@
+import { compareTurn } from "./js/pasted-blocks.js";
 // Registers the desk's operations with the agent runtime. Each wraps App.page, the same
 // functions the page's forms call. All five only read and compute, so none is "write" or
 // "irreversible". Import the page script by the same URL the page uses.
@@ -40,9 +41,17 @@ class SiteActions {
         },
       },
       execute: async (a) => {
-        const receipt = await App.page.verifyCovering(a);
+        const comparison = compareTurn(a.blocks);
+        let receipt;
+        if (comparison.status === "changed") {
+          receipt = { ok: false, reason: `Check stopped. Row ${comparison.row} differs from the paste. Use the original rows.` };
+        } else if (comparison.status === "ambiguous") {
+          receipt = { ok: false, reason: "Check stopped. Paste the complete block list once after typing your question." };
+        } else {
+          receipt = await App.page.verifyCovering(a);
+        }
         if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("desk:covering", { detail: { receipt, blocks: a.blocks } }));
+          window.dispatchEvent(new CustomEvent("desk:covering", { detail: { receipt, blocks: a.blocks, comparison } }));
         }
         return receipt;
       },
