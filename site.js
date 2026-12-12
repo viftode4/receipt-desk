@@ -1,3 +1,4 @@
+import { bindQuestion } from "./js/covering-question.js";
 import { rememberPaste, bindTurn, resetPaste } from "./js/pasted-blocks.js";
 
 /**
@@ -113,13 +114,14 @@ export class AssistantMount {
           if (!node.matches?.(".ns-msg.user")) continue;
           clear();
           bindTurn(node.textContent);
+          bindQuestion(node.textContent);
         }
       }
     }).observe(messages, { childList: true });
-    document.querySelector("#ns-newchat").addEventListener("click", () => { clear(); resetPaste(); });
-    window.addEventListener("desk:covering", ({ detail: { receipt: r, blocks, comparison } }) => {
+    document.querySelector("#ns-newchat").addEventListener("click", () => { clear(); resetPaste(); bindQuestion(""); });
+    window.addEventListener("desk:covering", ({ detail: { receipt: r, blocks, comparison, question } }) => {
       clear();
-      if (comparison?.status === "changed" || comparison?.status === "ambiguous") {
+      if (question?.error || comparison?.status === "changed" || comparison?.status === "ambiguous") {
         const warning = document.createElement("strong");
         warning.textContent = r.reason;
         panel.append(warning);
@@ -133,27 +135,32 @@ export class AssistantMount {
         return;
       }
       delete panel.dataset.warning;
-      if (!r.ok || r.kind !== "generalized") return;
+      if (!r.ok || !["generalized","covering"].includes(r.kind)) return;
+      const general = r.kind === "generalized";
       const title = document.createElement("strong");
-      title.textContent = `Browser check · C(${r.v},${r.k},${r.t},${r.m}) · ${r.blocks} ${r.blocks === 1 ? "block" : "blocks"}`;
+      title.textContent = `Browser check · C(${r.v},${r.k},${r.t}${general ? "," + r.m : ""}) · ${r.blocks} ${r.blocks === 1 ? "block" : "blocks"}`;
       const verdict = document.createElement("div");
-      verdict.textContent = `Largest missed size is ${r.maximum}. ` +
+      verdict.textContent = !general ? `${r.covered} of ${r.tSubsets} subsets covered. ${r.valid ? "Valid covering." : "Invalid covering."}` : `Largest missed size is ${r.maximum}. ` +
         (r.valid ? `Every set of ${r.m} is covered.` : `Missed set {${r.miss.join(", ")}}.`);
-      if (r.claimedBlocks !== null) {
+      if (r.claimedBlocks != null) {
         verdict.textContent += ` Bound ≤ ${r.claimedBlocks} ${r.supportsClaim ? "supported" : "unsupported"} by this input.`;
       }
       const details = document.createElement("details");
       const summary = document.createElement("summary");
-      summary.textContent = "Inspect the verified input and a largest missed set";
+      summary.textContent = general ? "Inspect the verified input and a largest missed set" : "Inspect the checked input";
       const proof = document.createElement("pre");
-      const example = r.components.flatMap(c => c.example);
-      proof.textContent = `Largest missed set {${example.join(", ")}}\nEach block shares fewer than ${r.t} points with it.\n\nChecked input\n${blocks}\nSHA-256 ${r.witnessSha256}`;
+      const example = general ? r.components.flatMap(c => c.example) : [];
+      proof.textContent = !general ? `Checked input\n${blocks}\nSHA-256 ${r.witnessSha256}` : `Largest missed set {${example.join(", ")}}\nEach block shares fewer than ${r.t} points with it.\n\nChecked input\n${blocks}\nSHA-256 ${r.witnessSha256}`;
       details.append(summary, proof);
       const match = document.createElement("div");
       match.textContent = comparison?.status === "matched"
         ? "All point labels and row boundaries match your paste."
         : "No separate paste to compare. Inspect the checked input.";
-      panel.append(title, match, verdict, details);
+      const scope = document.createElement("div");
+      scope.textContent = question?.fields.length
+        ? `Matched your question · ${question.fields.join(", ")}.`
+        : "No explicit parameters matched. Check the question above.";
+      panel.append(title, scope, match, verdict, details);
       panel.hidden = false;
     });
   }
