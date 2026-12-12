@@ -2,6 +2,7 @@
 // functions the page's forms call. All five only read and compute, so none is "write" or
 // "irreversible". Import the page script by the same URL the page uses.
 import { App } from "./script.js";
+import { Desk } from "./js/desk.js";
 
 class SiteActions {
   static registerActions(actions) {
@@ -81,13 +82,18 @@ class SiteActions {
   static recheck() {
     return {
       name: "recheck_record",
-      description: "Re-run the bundled witness of one ledger record through the verifier. Take the id from get_site_state; only records with witnessBundled true can be re-checked. Returns the verdict, the witness hash and whether it beats the previous best. Changes nothing.",
+      description: Desk.RECHECK_DESCRIPTION,
       effect: "read",
       inputSchema: {
-        type: "object", additionalProperties: false, required: ["id"],
-        properties: { id: { type: "integer", minimum: 0, maximum: 500, description: "Record id from get_site_state." } },
+        type: "object", additionalProperties: false, properties: Desk.RECHECK_PROPERTIES,
       },
-      execute: (a) => App.page.recheckRecord(a.id),
+      execute: async ({ id, row, claimed }) => {
+        const receipt = await App.page.recheckRecord(id, row, claimed);
+        if (receipt.ok && typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("desk:ledger-receipt", { detail: receipt }));
+        }
+        return receipt;
+      },
     };
   }
 }

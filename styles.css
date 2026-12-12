@@ -121,6 +121,14 @@ footer { max-width:960px; margin:0 auto; padding:24px 20px 48px; color:var(--mut
 /* Long links in a reply would run out of the bubble on a phone. "anywhere" would also
    let the consent card's buttons shrink and split their labels. */
 #agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ledger-chat-receipt {
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--green);
+  background: var(--card);
+}
+.ledger-chat-receipt a, .receipt a { color: var(--green); }
+.ledger-chat-receipt span { color: var(--muted); font-size: 13px; }
 /* On a phone the consent card is too narrow for its three buttons in one row, and
    "Always allow" breaks onto two lines. Keep each label whole and wrap the row. */
 #agent-app .ns-consent-actions { flex-wrap: wrap; }

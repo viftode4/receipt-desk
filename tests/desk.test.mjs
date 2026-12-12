@@ -119,6 +119,22 @@ test("network is valid, one front agent, grounded, and the manifest lists the fi
   assert.ok(text.includes("Never invent prices"));
 });
 
+test("a named ledger result matches the ID replay, and ambiguous requests need a claimed value", async () => {
+  const { model } = await agentRun([
+    { tool: "website_recheck_record", arguments: { row: "T11 truncated", claimed: 34 } },
+    { text: "Re-checked 121 basis pairs." },
+  ], "Check the rank-34 T11 result.");
+  const receipt = model.toolResults(1)[0].result;
+  assert.deepEqual(receipt, await Desk.recheck(20));
+  assert.equal(receipt.basisPairsChecked, 121);
+  assert.equal(receipt.failures, 0);
+  assert.equal(receipt.receiptUrl, new URL("#record-20", ROOT).href);
+  assert.equal(receipt.witnessUrl, new URL("data/witnesses/t11_rank34.txt", ROOT).href);
+  assert.match((await Desk.recheck(undefined, "T11 truncated")).reason, /35, 34/);
+  assert.equal((await Desk.recheck(undefined, "T11 truncated", 33)).ok, false);
+  assert.equal((await Desk.recheck(20, "T10 truncated")).ok, false);
+});
+
 async function agentRun(steps, prompt) {
   const config = JSON.parse(await readFile(new URL("../receipt_desk.network.json", import.meta.url), "utf8"));
   const manifest = JSON.parse(await readFile(new URL("../agent-manifest.json", import.meta.url), "utf8"));

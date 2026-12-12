@@ -16,7 +16,7 @@ export class App {
       verifyCovering: (a) => Desk.covering(a),
       verifyLinearCode: (a) => Desk.linearCode(a),
       verifyBilinear: (a) => Desk.bilinear(a),
-      recheckRecord: (id) => Desk.recheck(id),
+      recheckRecord: (id, row, claimed) => Desk.recheck(id, row, claimed),
       example: (id) => Desk.example(id),
     };
   }
@@ -51,6 +51,12 @@ export class App {
     if (res.record) { rows.push(["ledger row", `${res.record.table}, ${res.record.row}: ${res.record.previousBest} → ${res.record.claimed}`], ["beats previous best", res.improvesPreviousBest ? "yes" : "no"]); }
     const good = res.kind === "linear-code" ? res.supportsClaim !== false : res.valid && res.supportsClaim !== false;
     box.innerHTML = `<h3>${App.esc(title)}</h3><p class="verdict ${good ? "ok" : "no"}">${App.esc(verdict)}${res.supportsClaim === false ? ": claim not supported" : ""}</p><dl>${rows.map((r) => App.line(...r)).join("")}</dl><p class="hash">witness sha-256 ${App.esc(res.witnessSha256 || "")}<br>computed in this browser by js/verify.js</p>`;
+    if (res.witnessUrl) {
+      const link = document.createElement("a");
+      link.href = res.witnessUrl;
+      link.textContent = "Open witness text";
+      box.append(link);
+    }
   }
 
   static formData(form) {
@@ -103,8 +109,21 @@ export class App {
   }
 
   static async recheck(id) {
-    App.renderReceipt(await App.page.recheckRecord(id), `Ledger row ${id}`);
-    document.querySelector("#receipt").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    let result;
+    try {
+      result = await App.page.recheckRecord(id);
+    } catch (error) {
+      result = { ok: false, reason: error.message };
+    }
+    App.renderReceipt(result, result.record?.row ?? `Ledger row ${id}`);
+    const box = document.querySelector("#receipt");
+    box.focus({ preventScroll: true });
+    box.scrollIntoView({ block: "nearest" });
+  }
+
+  static openLinkedReceipt() {
+    const match = /^#record-(0|[1-9]\d{0,2})$/.exec(location.hash);
+    if (match) { return App.recheck(Number(match[1])); }
   }
 
   static start() {
@@ -116,7 +135,14 @@ export class App {
       if (ex) { App.loadExample(ex.dataset.example); }
       const rc = e.target.closest("[data-recheck]");
       if (rc) { App.recheck(Number(rc.dataset.recheck)); }
+      const link = e.target.closest(".ledger-chat-receipt a");
+      if (link?.hash === location.hash && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        App.openLinkedReceipt();
+      }
     });
+    window.addEventListener("hashchange", App.openLinkedReceipt);
+    App.openLinkedReceipt();
     return App.renderLedger().catch((e) => { document.querySelector("#ledger-table tbody").innerHTML = `<tr><td colspan="5">Ledger failed to load: ${App.esc(e.message)}</td></tr>`; });
   }
 }

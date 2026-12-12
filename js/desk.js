@@ -5,6 +5,16 @@ import { Verify } from "./verify.js";
 export class Desk {
   static ROOT = new URL("../", import.meta.url);
   static cache = {};
+  static RECHECK_DESCRIPTION = "Re-run one bundled ledger witness. Pass the known id, or the exact ledger row (e.g. T11 truncated) with the claimed value (e.g. 34) if there is more than one entry. Returns the browser verification receipt and the witness link.";
+  static RECHECK_PROPERTIES = {
+    id: { type: "integer", minimum: 0, maximum: 500, description: "Known ledger record ID." },
+    row: { type: "string", minLength: 1, maxLength: 120, description: "Exact ledger row. Binary rows omit the field. Ternary rows end in 'over F3'." },
+    claimed: { type: "integer", minimum: 1, description: "Claimed bound, to distinguish entries for the same row." },
+  };
+
+  static receiptUrl(id) {
+    return new URL(`#record-${id}`, Desk.ROOT).href;
+  }
 
   static async json(path) {
     if (!Desk.cache[path]) {
@@ -61,8 +71,22 @@ export class Desk {
   }
 
   /** Re-run the bundled witness of one record through the verifier. */
-  static async recheck(id) {
+  static async recheck(id, row, claimed) {
     const records = await Desk.json("data/records.json");
+    if (id === undefined) {
+      if (!row?.trim()) { return { ok: false, reason: "Supply a ledger record ID or an exact row name." }; }
+      const name = row.trim().toLowerCase();
+      const matches = records.flatMap((record, index) =>
+        record.row.toLowerCase() === name && (claimed === undefined || record.claimed === claimed) ? [index] : []);
+      if (matches.length !== 1) {
+        return { ok: false, reason: matches.length
+          ? `Several entries match ${row}. Specify the claimed value: ${matches.map((index) => records[index].claimed).join(", ")}.`
+          : `No entry matches ${row}${claimed === undefined ? "" : ` with claimed value ${claimed}`}.` };
+      }
+      [id] = matches;
+    } else if (row !== undefined || claimed !== undefined) {
+      return { ok: false, reason: "Supply either a known record ID or a row and optional claimed value." };
+    }
     const rec = records[id];
     if (!rec) { return { ok: false, reason: `No record ${id}; ids are 0..${records.length - 1}.` }; }
     if (!rec.witness) {
@@ -74,6 +98,8 @@ export class Desk {
       res.witnessSha256 = await Verify.sha256(text);
       res.record = { id, table: rec.table, row: rec.row, previousBest: rec.previousBest, claimed: rec.claimed, publishedTo: rec.publishedTo };
       res.improvesPreviousBest = res.supportsClaim && rec.claimed < rec.previousBest;
+      res.receiptUrl = Desk.receiptUrl(id);
+      res.witnessUrl = new URL(rec.witness.file, Desk.ROOT).href;
     }
     return res;
   }

@@ -19,9 +19,8 @@ class BridgeActions {
       q: { type: "integer", enum: [2, 3] }, n: { type: "integer", minimum: 2, maximum: 30 }, mode: { type: "string", enum: ["truncated", "cyclic"] },
       scheme: { type: "string", maxLength: 200000 }, claimedRank: { type: "integer", minimum: 1 },
     }, ["q", "n", "mode", "scheme"], (a) => Desk.bilinear(a)));
-    actions.register(BridgeActions.read("recheck_record", "Re-run the bundled witness of one ledger record (id from get_site_state). Changes nothing.", {
-      id: { type: "integer", minimum: 0, maximum: 500 },
-    }, ["id"], (a) => Desk.recheck(a.id)));
+    actions.register(BridgeActions.read("recheck_record", Desk.RECHECK_DESCRIPTION, Desk.RECHECK_PROPERTIES, [],
+      ({ id, row, claimed }) => Desk.recheck(id, row, claimed)));
   }
 
   static read(name, description, properties, required, execute) {

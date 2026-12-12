@@ -49,6 +49,7 @@ export class AssistantMount {
       if (!needsKey) {
         AssistantMount.greet();
       }
+      window.addEventListener("desk:ledger-receipt", AssistantMount.showLedgerReceipt);
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
@@ -67,6 +68,22 @@ export class AssistantMount {
     if (first) {
       first.textContent = AssistantMount.GREETING;
     }
+  }
+
+  static showLedgerReceipt({ detail: receipt }) {
+    const messages = document.querySelector("#ns-msgs");
+    const card = document.createElement("div");
+    card.className = "ns-msg bot ledger-chat-receipt";
+    const title = document.createElement("strong");
+    title.textContent = "Browser verification";
+    const link = document.createElement("a");
+    link.href = receipt.receiptUrl;
+    link.textContent = `Inspect witness · ${receipt.record.row}`;
+    const verdict = document.createElement("span");
+    verdict.textContent = `${receipt.valid ? "Scheme correct" : "Scheme wrong"} · ${receipt.basisPairsChecked} basis pairs checked`;
+    card.append(title, link, verdict);
+    messages.append(card);
+    messages.scrollTop = messages.scrollHeight;
   }
 
   /**
