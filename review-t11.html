@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt Desk · T11 proof check</title>
+<style>
+body{max-width:660px;margin:0 auto;padding:24px 5%;font:17px/1.5 system-ui;background:#f8f6ec;color:#173c34}
+header,footer{font:bold 12px monospace;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid;padding:12px 0}
+h1{font:normal clamp(34px,6vw,52px)/1.08 Georgia;margin:24px 0 12px}
+section{background:#123d34;color:white;padding:20px;border-radius:10px}
+#grid{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;max-width:320px;margin:auto}
+i{background:#9cd8b7;aspect-ratio:1;border-radius:3px}
+i.bad{background:#ff935f;color:black;font:bold 14px monospace;text-align:center}
+button{background:#ffe1a3;padding:10px 15px;border:none;border-radius:5px;font:inherit;cursor:pointer}
+input{max-width:100%;font-size:16px}output{display:block;margin:12px 0;font-weight:bold}
+h2{font:normal 26px Georgia;margin:18px 0 6px}
+pre{overflow-wrap:anywhere;white-space:pre-wrap;font-size:13px}
+summary{cursor:pointer}footer{margin-top:22px;border-top:1px solid;border-bottom:0}
+</style>
+<header>Receipt Desk &nbsp; / &nbsp; 20 &nbsp; · &nbsp; Offline proof</header>
+<h1>Can 34 products do the job?</h1>
+<p>Multiply two binary polynomials and keep the first 11 coefficients. Each square checks one pair of powers of <em>x</em>. The formula works for every input if all 121 pairs pass, because multiplication is bilinear.</p>
+<section><div id="grid" aria-hidden="true"></div>
+<output id="count"></output><p id="why"></p>
+<button id="flip" type="button">Flip one output bit</button></section>
+<h2>Check a saved receipt</h2>
+<p>Select record-20.json from Receipt Desk. This page computes the answer from the bundled public formula and compares the entire receipt offline.</p>
+<input id="file" type="file" accept=".json" aria-label="Saved receipt" disabled>
+<output id="status"></output>
+<details><summary>Inspect the formula and digest</summary>
+<p>Each line lists two input masks and an output mask in hexadecimal. If both input bits are set, XOR the output mask into the result. Row and column indices start at zero.</p>
+<pre id="digest"></pre><pre id="terms"></pre></details>
+<p>The original verified formula proves an upper bound of 34. It leaves open whether fewer products suffice. The ledger’s historical comparison is fixed metadata. A match does not authenticate the sender.</p>
+<footer>Made by SLIME</footer>
+<script>
+const proof="1 1 3c1\n2 2 66c\n3a 3a 3c0\n4e 4e 4b8\n55 55 638\n5c 5c 540\n6d 6d 678\n72 72 610\n74 74 7a8\n80 80 6d8\n97 97 118\na3 a3 248\na7 a7 620\naa aa 470\nb6 b6 228\nb9 b9 5f0\nc5 c5 248\ncb cb 4e8\nd3 d3 530\ndb db 450\ne5 e5 2f8\ne9 e9 298\nff ff 7a0\n100 100 36c\n101 101 76c\n104 104 736\n105 105 136\n106 106 15a\n107 107 35a\n20c 20c 200\n20d 20d 600\n20f 20f 400\n518 518 400\n519 519 400\n";
+const pin='805f4d61005d07004fb0b687a2a6a9a08b244c29fbe08d45bf533d19ccdcf633';
+const $=id=>document.getElementById(id);
+let changed=false, epoch=0;
+async function check(){
+  const rev=++epoch;
+  $('file').disabled=true;
+  $('status').textContent='Checking…';
+  const text=changed?proof.replace(/^1 1 3c1/,'1 1 3c0'):proof;
+  $('terms').textContent=text;
+  $('flip').textContent=changed?'Restore original formula':'Flip one output bit';
+  const terms=text.trim().split('\n').map(line=>line.trim().split(/\s+/).map(h=>parseInt(h,16)));
+  const failingPairs=[];
+  $('grid').replaceChildren();
+  let first='';
+  for(let i=0;i<11;i++)for(let j=0;j<11;j++){
+    let actual=0;
+    for(const [a,b,c] of terms)if((a & (1<<i)) && (b & (1<<j)))actual^=c;
+    const want=(1<<(i+j))&2047;
+    const cell=document.createElement('i');
+    cell.title='x^'+i+' × x^'+j+' · expected '+want+', got '+actual;
+    if(actual!==want){
+      if(!first)first=cell.title;
+      failingPairs.push([i,j]);cell.className='bad';cell.textContent='×';
+    }
+    $('grid').append(cell);
+  }
+  $('count').textContent=(121-failingPairs.length)+' / 121 passed · '+terms.length+' products';
+  $('why').textContent=first || 'Every output agrees with multiplication modulo x¹¹.';
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
+  if(rev!==epoch)return;
+  $('digest').textContent='SHA-256 '+hash;
+  if(hash!==pin || failingPairs.length || terms.length!==34){
+    $('status').textContent='Rejected · the formula differs from the verified T11 proof.';return;
+  }
+  const result={ok:true,kind:'bilinear-rank',q:2,n:11,mode:'truncated',rank:terms.length,
+    basisPairsChecked:$('grid').childElementCount,failingPairs,failures:failingPairs.length,valid:true,
+    statement:'rank over GF(2) of multiplication mod x^11 (n=11) <= '+terms.length,
+    claim:'rank <= 34',supportsClaim:true,witnessSha256:hash,
+    record:{id:20,table:'Wang 2026 Table 1 (GF(2) bilinear rank)',row:'T11 truncated',previousBest:36,claimed:34,
+      publishedTo:'https://github.com/wcgbg/tensor-rank-lower-bound/issues/2#issuecomment-7371242245'},improvesPreviousBest:true};
+  const expected=new TextEncoder().encode(JSON.stringify({format:'receipt-desk/bilinear/1',result}));
+  $('file').disabled=false;
+  const file=$('file').files[0];
+  if(!file){$('status').textContent='Formula verified · No receipt selected.';return}
+  let ok=false;
+  if(file.size===expected.length){
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    ok=bytes.every((x,i)=>x===expected[i]);
+  }
+  if(rev===epoch)$('status').textContent=ok?'Match · T11 verified from 34 terms.':'No match · Select the original, unedited T11 receipt.';
+}
+function run(){check().catch(()=>{$('status').textContent='Check unavailable. Open in a browser with SHA-256 support.'})}
+$('file').onchange=run;
+$('flip').onclick=()=>{changed=!changed;run()};
+run();
+</script></html>

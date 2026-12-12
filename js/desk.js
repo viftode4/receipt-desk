@@ -2,6 +2,7 @@
 // site actions, the bridge (other sites' agents) and the tests all use this class.
 import { Verify } from "./verify.js";
 
+import { prove } from "./general.js";
 export class Desk {
   static ROOT = new URL("../", import.meta.url);
   static cache = {};
@@ -37,7 +38,7 @@ export class Desk {
     const examples = await Desk.json("data/examples.json");
     return {
       verifiers: {
-        verify_covering: "covering design C(v,k,t) <= b: blocks of k points from v, every t-subset inside a block",
+        verify_covering: "covering design C(v,k,t) <= b: blocks of k points from v, every t-subset inside a block. For generalized designs pass m>t, base 1, v<=100, k<=30, one space-separated row per line. Each m-set must meet some block in at least t points.",
         verify_linear_code: "linear code over GF(2) or GF(3): rank and exact minimum distance from a generator matrix",
         verify_bilinear_rank: "polynomial multiplication mod x^n or x^n-1 over GF(2) or GF(3): rank <= R from a list of rank-one terms",
       },
@@ -52,6 +53,22 @@ export class Desk {
   }
 
   static async covering(a) {
+    if (a.m !== undefined) {
+      const {v,k,t,m,blocks,base,claimedBlocks}=a;
+      if (![v,k,t,m].every(Number.isInteger) || base!==1 || t<1 || t>k || k>30 || k>v ||
+          m<=t || m>v || v>100 || typeof blocks!=="string" || blocks.length>20000 ||
+          blocks.trim().split("\n").length>200 ||
+          (claimedBlocks!==undefined && (!Number.isSafeInteger(claimedBlocks)||claimedBlocks<1))) {
+        return {ok:false,reason:"Use 1-based blocks, 1 ≤ t ≤ k ≤ 30, k ≤ v ≤ 100, t < m ≤ v, up to 200 rows and 20,000 characters."};
+      }
+      try {
+        const r=prove({v,k,t,m,text:blocks},2000000);
+        return {ok:true,kind:"generalized",v,k,t,m,base,...r,claimedBlocks:claimedBlocks??null,
+          supportsClaim:r.valid && (claimedBlocks===undefined || r.blocks<=claimedBlocks),
+          witnessSha256:await Verify.sha256(blocks)};
+      } catch(error) { return {ok:false,reason:error.message}; }
+    }
+
     const blocks = Verify.parseBlocks(a.blocks);
     const res = Verify.covering({ v: a.v, k: a.k, t: a.t, blocks, base: a.base ?? 0, claimedBlocks: a.claimedBlocks ?? null });
     if (res.ok) { res.witnessSha256 = await Verify.sha256(a.blocks); }

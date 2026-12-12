@@ -26,14 +26,14 @@ class SiteActions {
   static covering() {
     return {
       name: "verify_covering",
-      description: "Exactly check a covering design: blocks of k points from v points such that every t-subset lies in some block. Pass the full block list as text. Returns valid true/false, counts, the first uncovered t-subset, and with claimedBlocks whether the witness supports 'C(v,k,t) <= claimedBlocks'. Computed by plain code, not a model. Changes nothing.",
+      description: "For generalized designs pass m and base 1. Otherwise exactly check a covering design: blocks of k points from v points such that every t-subset lies in some block. Pass the full block list as text. Returns valid true/false, counts, the first uncovered t-subset, and with claimedBlocks whether the witness supports 'C(v,k,t) <= claimedBlocks'. Computed by plain code, not a model. Changes nothing.",
       effect: "read",
       inputSchema: {
         type: "object", additionalProperties: false, required: ["v", "k", "t", "blocks"],
         properties: {
           v: { type: "integer", minimum: 2, maximum: 200, description: "Number of points." },
           k: { type: "integer", minimum: 1, maximum: 60, description: "Block size." },
-          t: { type: "integer", minimum: 1, maximum: 8, description: "Subset size to cover." },
+          m: { type: "integer", minimum: 2, maximum: 100, description: "Generalized only. Each m-set must share at least t points with a block. Use m>t, base 1, v<=100, k<=30, space-separated points and one block per line." }, t: { type: "integer", minimum: 1, maximum: 30, description: "Subset size to cover." },
           blocks: { type: "string", maxLength: 400000, description: "Blocks as text: points separated by spaces or commas, blocks separated by newlines or semicolons." },
           base: { type: "integer", enum: [0, 1], description: "Smallest point label, 0 (default) or 1." },
           claimedBlocks: { type: "integer", minimum: 1, description: "Optional: the claimed upper bound on the number of blocks." },

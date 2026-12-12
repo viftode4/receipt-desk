@@ -203,3 +203,23 @@ test("the bridge shares the same five reads with every origin and nothing that w
   const rc = seen.find((d) => d.name === "recheck_record");
   assert.equal((await rc.execute({ id: 0 })).valid, true);
 });
+
+test("ordinary forms keep accepting a nine-point subset", async () => {
+  const receipt = await Desk.covering({v:9,k:9,t:9,blocks:"0 1 2 3 4 5 6 7 8"});
+  assert.equal(receipt.valid,true);
+  assert.equal(receipt.covered,1);
+});
+
+test("generalized covering separates the bound, coverage and a missed set", async () => {
+  const input = {v:6,k:3,t:2,m:3,base:1,blocks:"1 2 3\n4 5 6",claimedBlocks:1};
+  const full = await Desk.covering(input);
+  assert.equal(full.maximum,2);
+  assert.equal(full.valid,true);
+  assert.equal(full.supportsClaim,false);
+  const cut = await Desk.covering({...input,blocks:"1 2 3"});
+  assert.equal(cut.valid,false);
+  assert.equal(new Set(cut.miss).size,3);
+  assert.ok(cut.miss.filter(p=>p<=3).length<2);
+  assert.equal((await Desk.covering({...input,m:2})).ok,false);
+  assert.equal((await Desk.covering({...input,blocks:"1 1 2"})).ok,false);
+});

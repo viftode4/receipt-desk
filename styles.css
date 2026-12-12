@@ -155,3 +155,20 @@ body > dialog button { margin-right: 8px; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
 }
+
+.top nav,.tabs {flex-wrap:wrap}
+#form-general .row {display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+#form-general input {width:100%;min-width:0}
+#form-general .credit {font-size:13px;color:var(--muted);margin:14px 0 0}
+#form-general textarea {white-space:pre;overflow:auto}
+.receipt button {max-width:100%}
+@media(max-width:600px){
+  .panel {padding:16px}
+  .tabs {display:grid;grid-template-columns:1fr 1fr}
+  .tabs button {padding:10px 4px}
+  .tabs button[aria-selected="true"] {background:#e2eee8}
+  .receipt dl {display:block}
+  .receipt dd {margin-bottom:8px}
+  .receipt {padding:14px 14px 23px}
+  .top nav {gap:8px 14px}
+}
