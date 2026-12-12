@@ -61,6 +61,7 @@ export class AssistantMount {
         AssistantMount.greet();
       }
       window.addEventListener("desk:ledger-receipt", AssistantMount.showLedgerReceipt);
+      AssistantMount.attachCoveringResult();
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
@@ -90,6 +91,45 @@ export class AssistantMount {
       if (numeric(previous) && numeric(line) && !previous.trimEnd().endsWith(";")) return "; " + line;
       return " " + line;
     }).join("");
+  }
+
+  static attachCoveringResult() {
+    const messages = document.querySelector("#ns-msgs");
+    const panel = document.createElement("section");
+    panel.className = "covering-result";
+    panel.setAttribute("aria-live", "polite");
+    panel.hidden = true;
+    messages.after(panel);
+    const clear = () => {
+      panel.hidden = true;
+      panel.replaceChildren();
+    };
+    new MutationObserver(changes => {
+      if (changes.some(change => [...change.addedNodes, ...change.removedNodes]
+        .some(node => node.matches?.(".ns-msg.user")))) clear();
+    }).observe(messages, { childList: true });
+    document.querySelector("#ns-newchat").addEventListener("click", clear);
+    window.addEventListener("desk:covering", ({ detail: { receipt: r, blocks } }) => {
+      clear();
+      if (!r.ok || r.kind !== "generalized") return;
+      const title = document.createElement("strong");
+      title.textContent = `Browser check · C(${r.v},${r.k},${r.t},${r.m}) · ${r.blocks} ${r.blocks === 1 ? "block" : "blocks"}`;
+      const verdict = document.createElement("div");
+      verdict.textContent = `Largest missed size is ${r.maximum}. ` +
+        (r.valid ? `Every set of ${r.m} is covered.` : `Missed set {${r.miss.join(", ")}}.`);
+      if (r.claimedBlocks !== null) {
+        verdict.textContent += ` Bound ≤ ${r.claimedBlocks} ${r.supportsClaim ? "supported" : "unsupported"} by this input.`;
+      }
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "Inspect the verified input and a largest missed set";
+      const proof = document.createElement("pre");
+      const example = r.components.flatMap(c => c.example);
+      proof.textContent = `Largest missed set {${example.join(", ")}}\nEach block shares fewer than ${r.t} points with it.\n\nChecked input\n${blocks}\nSHA-256 ${r.witnessSha256}`;
+      details.append(summary, proof);
+      panel.append(title, verdict, details);
+      panel.hidden = false;
+    });
   }
 
   static showLedgerReceipt({ detail: receipt }) {

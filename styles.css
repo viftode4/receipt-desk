@@ -172,3 +172,11 @@ body > dialog button { margin-right: 8px; }
   .receipt {padding:14px 14px 23px}
   .top nav {gap:8px 14px}
 }
+
+#agent-app .covering-result {
+  margin: 0; padding: 10px 14px; border-top: 2px solid var(--green);
+  background: #edf7f0; color: #173c30; font: 14px/1.45 system-ui, sans-serif;
+  max-height: 36%; overflow: auto; overflow-wrap: anywhere;
+}
+.covering-result summary { cursor: pointer; text-decoration: underline; }
+.covering-result pre { white-space: pre-wrap; font-size: 13px; }

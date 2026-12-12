@@ -39,7 +39,13 @@ class SiteActions {
           claimedBlocks: { type: "integer", minimum: 1, description: "Optional: the claimed upper bound on the number of blocks." },
         },
       },
-      execute: (a) => App.page.verifyCovering(a),
+      execute: async (a) => {
+        const receipt = await App.page.verifyCovering(a);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("desk:covering", { detail: { receipt, blocks: a.blocks } }));
+        }
+        return receipt;
+      },
     };
   }
 
